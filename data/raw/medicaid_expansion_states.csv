@@ -1,0 +1,13 @@
+state_abbr,state_name,group,expansion_date,notes
+MO,Missouri,treatment,2021-07-01,Voter-approved constitutional amendment (Aug 2020); implemented July 2021
+OK,Oklahoma,treatment,2021-07-01,Voter-approved constitutional amendment (June 2020); implemented July 2021
+AL,Alabama,control,,Has not adopted ACA Medicaid expansion
+FL,Florida,control,,Has not adopted ACA Medicaid expansion
+GA,Georgia,control,,Has not adopted ACA Medicaid expansion (partial work-requirement program only)
+KS,Kansas,control,,Has not adopted ACA Medicaid expansion
+MS,Mississippi,control,,Has not adopted ACA Medicaid expansion
+SC,South Carolina,control,,Has not adopted ACA Medicaid expansion
+TN,Tennessee,control,,Has not adopted ACA Medicaid expansion
+TX,Texas,control,,Has not adopted ACA Medicaid expansion
+WI,Wisconsin,control,,Covers adults to 100% FPL via regular Medicaid; has not adopted ACA expansion
+WY,Wyoming,control,,Has not adopted ACA Medicaid expansion
