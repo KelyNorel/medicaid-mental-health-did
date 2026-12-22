@@ -26,6 +26,8 @@ Usage:
     python src/did_analysis.py
 """
 
+from itertools import combinations
+
 import pandas as pd
 import numpy as np
 import statsmodels.formula.api as smf
@@ -83,6 +85,28 @@ def twfe_regression(df: pd.DataFrame):
     print(f"treated_post coefficient: {coef:+.3f} pp  (SE={se:.3f}, p={pval:.3f})")
     print(f"95% CI: [{ci_low:+.3f}, {ci_high:+.3f}]")
     return model
+
+
+def randomization_inference(df: pd.DataFrame):
+    """Placebo test: re-estimate the DiD for every possible pair of "treated" states.
+
+    Cluster-robust standard errors are too small when only a few clusters are
+    treated (here 2 of 12), so the regression's CI looks more precise than it is.
+    Comparing MO + OK with all 66 possible pairs needs no such standard error."""
+    reg_df = df[df["year"] != TRANSITION_YEAR]
+
+    def did(pair):
+        d = reg_df.assign(tp=(reg_df["state_abbr"].isin(pair) & (reg_df["year"] >= 2022)).astype(int))
+        return smf.ols("fmd_pct ~ tp + C(state_abbr) + C(year)", data=d).fit().params["tp"]
+
+    actual = did(df.loc[df["treated"] == 1, "state_abbr"].unique())
+    placebo = np.array([did(p) for p in combinations(sorted(df["state_abbr"].unique()), 2)])
+    # 1e-9: the actual pair is one of the 66 and must count as a tie with itself
+    pval = np.mean(np.abs(placebo) >= abs(actual) - 1e-9)
+    low, high = np.percentile(placebo, [2.5, 97.5])
+    print(f"\n=== Randomization inference ({len(placebo)} possible pairs of states) ===")
+    print(f"actual {actual:+.2f} pp, p={pval:.2f}; 95% of pairs fall in [{low:+.2f}, {high:+.2f}]")
+    return actual, pval, (low, high)
 
 
 def event_study(df: pd.DataFrame):
@@ -160,6 +184,7 @@ def main():
     df = load_data()
     simple_2x2(df)
     twfe_regression(df)
+    randomization_inference(df)
     event_df = event_study(df)
     plot_trends(df)
     plot_event_study(event_df)
